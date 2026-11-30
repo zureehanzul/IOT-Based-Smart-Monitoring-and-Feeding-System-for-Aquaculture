@@ -1,0 +1,24 @@
+{
+  "name": "IOT-Based Smart Monitoring and Feeding System for Aquaculture",
+  "short_name": "Aquaculture SDP",
+  "description": "Live water temperature, relay, and fish feeder dashboard",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef6fa",
+  "theme_color": "#023e8a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23023e8a'/%3E%3Cpath d='M32 124C52 108 72 140 92 124C112 108 132 140 160 120' stroke='%2390e0ef' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M56 78C72 62 98 62 118 78C128 68 140 65 150 62C147 75 147 85 150 94C140 90 128 88 118 78C98 94 72 94 56 78Z' fill='%23ffffff'/%3E%3Ccircle cx='74' cy='76' r='5' fill='%23023e8a'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23023e8a'/%3E%3Cpath d='M84 330C138 288 192 372 246 330C300 288 354 372 428 320' stroke='%2390e0ef' stroke-width='24' stroke-linecap='round' fill='none'/%3E%3Cpath d='M150 208C192 166 262 166 314 208C340 182 372 174 398 166C390 200 390 226 398 250C372 240 340 234 314 208C262 250 192 250 150 208Z' fill='%23ffffff'/%3E%3Ccircle cx='198' cy='202' r='14' fill='%23023e8a'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
