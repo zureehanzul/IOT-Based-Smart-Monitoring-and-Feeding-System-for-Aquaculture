@@ -48,39 +48,7 @@
       margin-top: 8px;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-    .conn-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .conn-bar input {
-      flex: 1 1 200px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 14px;
-      color: var(--text);
-    }
-    .btn-save {
-      background: #023e8a;
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-preset {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: none;
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .dot.offline { background: #f87171; box-shadow: 0 0 8px #f87171; }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -201,19 +169,7 @@
       <div>
         <h1>IOT-Based Smart Monitoring and Feeding System for Aquaculture</h1>
         <p>Live Water Temperature, Relay &amp; Feeder Control</p>
-        <div class="live-pill"><span class="dot"></span><span id="connText">Connecting...</span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="conn-bar">
-        <input id="espUrlInput" type="text" placeholder="http://192.168.4.1" />
-        <button class="btn-save" onclick="saveEspUrl()">Connect</button>
-        <button class="btn-preset" onclick="setPreset('http://192.168.4.1')">AP (192.168.4.1)</button>
-        <button class="btn-preset" onclick="setPreset('http://172.20.10.2')">STA (172.20.10.2)</button>
-      </div>
-      <div class="hint">
-        If opened from HTTPS GitHub Pages and your browser blocks HTTP local IP requests, allow insecure content for this site in browser site settings—or open <code>http://192.168.4.1</code> directly on the ESP32 hotspot.
+        <div class="live-pill"><span id="statusDot" class="dot offline"></span><span id="connText">Connecting to Cloud...</span></div>
       </div>
     </div>
 
@@ -299,28 +255,24 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "sdp_esp32_base_url";
-    let espBase = (localStorage.getItem(STORAGE_KEY) || "http://192.168.4.1").replace(/\/+$/, "");
+    const FIREBASE_URL = "https://aquaculture-sdp-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    let latestLogs = [];
+    let lastEspSeen = null;
+    let lastUpdatedTime = 0;
     let isFeedingBusy = false;
 
-    const urlInput = document.getElementById("espUrlInput");
-    urlInput.value = espBase;
-
-    function saveEspUrl() {
-      const val = urlInput.value.trim().replace(/\/+$/, "");
-      if (!val) return;
-      espBase = val;
-      localStorage.setItem(STORAGE_KEY, espBase);
-      refreshStatus();
-    }
-
-    function setPreset(url) {
-      urlInput.value = url;
-      saveEspUrl();
-    }
-
     function downloadCsv() {
-      window.open(espBase + "/download", "_blank");
+      let csv = "Timestamp,Temperature (C),Mode,Event\n";
+      const ordered = [...latestLogs].reverse();
+      ordered.forEach(item => {
+        csv += `"\t${item.time}","${item.temp}","${item.mode}","${item.event}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "aquaculture_log.csv";
+      link.click();
     }
 
     function applyBadge(el, isOn) {
@@ -334,11 +286,36 @@
       btn.textContent = isOn ? "Turn OFF" : "Turn ON";
     }
 
+    async function sendCommand(cmdObj) {
+      await fetch(FIREBASE_URL + "/commands.json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cmdObj)
+      });
+    }
+
     async function refreshStatus() {
       try {
-        const r = await fetch(espBase + "/status", { cache: "no-store" });
+        const r = await fetch(FIREBASE_URL + "/status.json", { cache: "no-store" });
         const d = await r.json();
-        document.getElementById("connText").textContent = "Live Sync (1s) • " + espBase.replace(/^https?:\/\//, "");
+        if (!d) return;
+
+        if (d.lastSeen !== lastEspSeen) {
+          lastEspSeen = d.lastSeen;
+          lastUpdatedTime = Date.now();
+        }
+
+        const isOnline = (Date.now() - lastUpdatedTime) < 8000;
+        const dot = document.getElementById("statusDot");
+        const connText = document.getElementById("connText");
+        if (isOnline) {
+          dot.classList.remove("offline");
+          connText.textContent = "Cloud Live Sync • ESP32 Online";
+        } else {
+          dot.classList.add("offline");
+          connText.textContent = "ESP32 Offline (Showing Last Data)";
+        }
+
         const tBox = document.getElementById("tempBox");
         document.getElementById("tempVal").textContent = Number(d.temp).toFixed(2);
         tBox.classList.toggle("temp-high", Boolean(d.highTemp));
@@ -374,21 +351,21 @@
           bFeed.className = "btn-feed";
         }
 
+        latestLogs = d.logs || [];
         const tb = document.getElementById("logBody");
-        tb.innerHTML = (d.logs || []).map(x => `<tr><td>${x.time}</td><td>${x.temp}</td><td>${x.mode}</td><td>${x.event}</td></tr>`).join("");
+        tb.innerHTML = latestLogs.map(x => `<tr><td>${x.time}</td><td>${x.temp}</td><td>${x.mode}</td><td>${x.event}</td></tr>`).join("");
       } catch (e) {
-        document.getElementById("connText").textContent = "Waiting for ESP32 (" + espBase.replace(/^https?:\/\//, "") + ")";
+        document.getElementById("statusDot").classList.add("offline");
+        document.getElementById("connText").textContent = "Connecting to Cloud...";
       }
     }
 
     async function toggleRelay(r) {
-      await fetch(espBase + "/toggle?relay=" + encodeURIComponent(r));
-      refreshStatus();
+      await sendCommand({ toggle: r });
     }
 
     async function setMode(m) {
-      await fetch(espBase + "/mode?set=" + m);
-      refreshStatus();
+      await sendCommand({ setMode: m });
     }
 
     async function triggerFeed() {
@@ -398,17 +375,17 @@
       isFeedingBusy = true;
       bFeed.className = "btn-feed clicked dispensing";
       bFeed.textContent = "Clicking & Dispensing...";
-      fb.textContent = "Button clicked — feeding in progress...";
+      fb.textContent = "Command sent — feeding in progress...";
       setTimeout(() => { if (isFeedingBusy) bFeed.classList.remove("clicked"); }, 150);
       try {
-        await fetch(espBase + "/feed");
+        await sendCommand({ feed: true });
         bFeed.className = "btn-feed done";
-        bFeed.textContent = "Feed Dispensed!";
-        fb.textContent = "Feeding completed.";
+        bFeed.textContent = "Feed Command Sent!";
+        fb.textContent = "Feeder triggered.";
       } catch (e) {
         fb.textContent = "Request failed.";
       }
-      setTimeout(() => { isFeedingBusy = false; fb.textContent = ""; refreshStatus(); }, 1500);
+      setTimeout(() => { isFeedingBusy = false; fb.textContent = ""; }, 2000);
     }
 
     if ("serviceWorker" in navigator) {
@@ -416,6 +393,12 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    refreshStatus();
+    setInterval(refreshStatus, 1500);
+  </script>
+</body>
+</html>
 
     refreshStatus();
     setInterval(refreshStatus, 1000);
