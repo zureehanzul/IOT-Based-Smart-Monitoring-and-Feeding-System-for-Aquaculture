@@ -1,1 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#023e8a" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>IOT-Based Smart Monitoring and Feeding System for Aquaculture</title>
+  <style>
+    :root {
+      --bg: #eef6fa;
+      --card: #ffffff;
+      --accent: #0096c7;
+      --text: #1d3557;
+      --muted: #5c768d;
+      --border: #dcebf2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 18px;
+      background: linear-gradient(180deg, #e3f2fd 0%, #f4f9fc 55%, #eaf4f8 100%);
+      color: var(--text);
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #023e8a 0%, #0077b6 55%, #0096c7 100%);
+      color: #fff;
+      padding: 20px 22px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(2, 62, 138, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .conn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .conn-bar input {
+      flex: 1 1 200px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .btn-save {
+      background: #023e8a;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-preset {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 52, 96, 0.06);
+      margin-bottom: 16px;
+    }
+    .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card-head h2 { margin: 0; font-size: 17px; color: var(--text); }
+    .temp-big { font-size: 36px; font-weight: 800; color: #0077b6; margin: 6px 0; transition: color 0.2s; }
+    .temp-big.temp-high { color: #dc2626; }
+    .sub-status { font-size: 14px; color: var(--muted); margin: 4px 0 0 0; }
+    .timer-panel {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .timer-label { font-size: 12px; font-weight: 700; color: #1e40af; text-transform: uppercase; letter-spacing: 0.4px; }
+    .timer-clock { font-size: 18px; font-weight: 800; color: #023e8a; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .b-on { background: #dcfce7; color: #15803d; }
+    .b-off { background: #f1f5f9; color: #475569; }
+    .b-mode { background: #e0f2fe; color: #0369a1; }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #f9fcfe;
+    }
+    .ctrl-left { display: flex; align-items: center; gap: 8px; font-weight: 600; flex-wrap: wrap; }
+    .switch-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .sw-on { background: #16a34a; color: #fff; }
+    .sw-off { background: #cbd5e1; color: #1e293b; }
+    .switch-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-feed {
+      width: 100%;
+      background: linear-gradient(135deg, #0096c7, #0077b6);
+      color: #fff;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-feed.clicked { transform: scale(0.96); background: linear-gradient(135deg, #023e8a, #0077b6); box-shadow: 0 0 0 4px rgba(0, 150, 199, 0.25); }
+    .btn-feed.dispensing { background: linear-gradient(135deg, #d97706, #ea580c); }
+    .btn-feed.done { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-feed:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .feed-feedback { font-size: 12px; font-weight: 700; color: #0369a1; min-height: 18px; margin-top: 8px; text-align: center; }
+    .mode-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mode-btn {
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: #023e8a; color: #fff; border-color: #023e8a; }
+    .btn-csv {
+      background: #e76f51;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .tbl-wrap { overflow-x: auto; max-height: 280px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f1f8fc; color: #023e8a; position: sticky; top: 0; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <svg width="54" height="54" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" rx="16" fill="rgba(255,255,255,0.18)" />
+        <path d="M12 40C18 35 24 45 30 40C36 35 42 45 52 39" stroke="#90e0ef" stroke-width="3" stroke-linecap="round" />
+        <path d="M20 26C25 21 33 21 39 26C42 23 46 22 49 21C48 25 48 28 49 31C46 30 42 29 39 26C33 31 25 31 20 26Z" fill="#ffffff" />
+        <circle cx="25" cy="25" r="1.8" fill="#023e8a" />
+      </svg>
+      <div>
+        <h1>IOT-Based Smart Monitoring and Feeding System for Aquaculture</h1>
+        <p>Live Water Temperature, Relay &amp; Feeder Control</p>
+        <div class="live-pill"><span class="dot"></span><span id="connText">Connecting...</span></div>
+      </div>
+    </div>
 
+    <div class="card">
+      <div class="conn-bar">
+        <input id="espUrlInput" type="text" placeholder="http://192.168.4.1" />
+        <button class="btn-save" onclick="saveEspUrl()">Connect</button>
+        <button class="btn-preset" onclick="setPreset('http://192.168.4.1')">AP (192.168.4.1)</button>
+        <button class="btn-preset" onclick="setPreset('http://172.20.10.2')">STA (172.20.10.2)</button>
+      </div>
+      <div class="hint">
+        If opened from HTTPS GitHub Pages and your browser blocks HTTP local IP requests, allow insecure content for this site in browser site settings—or open <code>http://192.168.4.1</code> directly on the ESP32 hotspot.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0Z" stroke="#0077b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h2>Live Water Temp</h2>
+        </div>
+        <div id="tempBox" class="temp-big"><span id="tempVal">--.--</span> &deg;C</div>
+        <p class="sub-status">Mode: <span id="modeBadge" class="badge b-mode">--</span></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#023e8a" stroke-width="2.2" />
+            <path d="M12 7v5l3 2" stroke="#023e8a" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <h2>Operating Mode</h2>
+        </div>
+        <div class="mode-group">
+          <button id="m0" class="mode-btn" onclick="setMode(0)">Manual</button>
+          <button id="m1" class="mode-btn" onclick="setMode(1)">Auto</button>
+          <button id="m2" class="mode-btn" onclick="setMode(2)">Timer</button>
+        </div>
+        <div id="fanCountdownBox" class="timer-panel">
+          <span class="timer-label">Fan ON Countdown</span>
+          <span id="fanCountdownVal" class="timer-clock">0s</span>
+        </div>
+        <p class="hint">Manual mode unlocks direct fan, pump &amp; feed switches.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 12c2.5-2.5 6-2.5 6 0s-3.5 2.5-6 0Zm0 0c-2.5-2.5-2.5-6 0-6s2.5 3.5 0 6Zm0 0c-2.5 2.5-6 2.5-6 0s3.5-2.5 6 0Zm0 0c2.5 2.5 2.5 6 0 6s-2.5-3.5 0-6Z" stroke="#0077b6" stroke-width="2" />
+          </svg>
+          <h2>Relays &amp; Water Flow</h2>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-left"><span>Cooling Fan</span><span id="fanBadge" class="badge b-off">OFF</span></div>
+          <button id="btnFan" class="switch-btn sw-off" onclick="toggleRelay('fan')">Toggle</button>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-left"><span>Pump IN</span><span id="inBadge" class="badge b-off">OFF</span></div>
+          <button id="btnIn" class="switch-btn sw-off" onclick="toggleRelay('pumpin')">Toggle</button>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-left"><span>Pump OUT</span><span id="outBadge" class="badge b-off">OFF</span></div>
+          <button id="btnOut" class="switch-btn sw-off" onclick="toggleRelay('pumpout')">Toggle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M4 12h16M7 8h10l-2 8H9L7 8Z" stroke="#0077b6" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="12" cy="19" r="1.5" fill="#0077b6" />
+          </svg>
+          <h2>Fish Feeder</h2>
+        </div>
+        <p class="sub-status" style="margin-bottom:14px;">Dispenses feed for 2.0s when triggered in Manual mode.</p>
+        <button id="btnFeed" class="btn-feed" onclick="triggerFeed()">Dispense Feed Now</button>
+        <div id="feedFeedback" class="feed-feedback"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Event &amp; Temperature Log (Latest 50)</h2></div>
+      <button class="btn-csv" onclick="downloadCsv()">Download CSV</button>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Temp (&deg;C)</th><th>Mode</th><th>Event</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "sdp_esp32_base_url";
+    let espBase = (localStorage.getItem(STORAGE_KEY) || "http://192.168.4.1").replace(/\/+$/, "");
+    let isFeedingBusy = false;
+
+    const urlInput = document.getElementById("espUrlInput");
+    urlInput.value = espBase;
+
+    function saveEspUrl() {
+      const val = urlInput.value.trim().replace(/\/+$/, "");
+      if (!val) return;
+      espBase = val;
+      localStorage.setItem(STORAGE_KEY, espBase);
+      refreshStatus();
+    }
+
+    function setPreset(url) {
+      urlInput.value = url;
+      saveEspUrl();
+    }
+
+    function downloadCsv() {
+      window.open(espBase + "/download", "_blank");
+    }
+
+    function applyBadge(el, isOn) {
+      el.textContent = isOn ? "ON" : "OFF";
+      el.className = "badge " + (isOn ? "b-on" : "b-off");
+    }
+
+    function applyBtn(btn, isOn, isManual) {
+      btn.disabled = !isManual;
+      btn.className = "switch-btn " + (isOn ? "sw-on" : "sw-off");
+      btn.textContent = isOn ? "Turn OFF" : "Turn ON";
+    }
+
+    async function refreshStatus() {
+      try {
+        const r = await fetch(espBase + "/status", { cache: "no-store" });
+        const d = await r.json();
+        document.getElementById("connText").textContent = "Live Sync (1s) • " + espBase.replace(/^https?:\/\//, "");
+        const tBox = document.getElementById("tempBox");
+        document.getElementById("tempVal").textContent = Number(d.temp).toFixed(2);
+        tBox.classList.toggle("temp-high", Boolean(d.highTemp));
+        document.getElementById("modeBadge").textContent = d.mode;
+
+        const cdBox = document.getElementById("fanCountdownBox");
+        if (d.mode === "TIMER" && d.fan && d.fanTimerRemaining > 0) {
+          cdBox.style.display = "flex";
+          document.getElementById("fanCountdownVal").textContent = d.fanTimerRemaining + "s";
+        } else {
+          cdBox.style.display = "none";
+        }
+
+        const isManual = (d.mode === "MANUAL");
+        ["m0", "m1", "m2"].forEach((id, i) =>
+          document.getElementById(id).classList.toggle(
+            "active",
+            (i === 0 && d.mode === "MANUAL") || (i === 1 && d.mode === "AUTO") || (i === 2 && d.mode === "TIMER")
+          )
+        );
+
+        applyBadge(document.getElementById("fanBadge"), d.fan);
+        applyBadge(document.getElementById("inBadge"), d.pumpIn);
+        applyBadge(document.getElementById("outBadge"), d.pumpOut);
+        applyBtn(document.getElementById("btnFan"), d.fan, isManual);
+        applyBtn(document.getElementById("btnIn"), d.pumpIn, isManual);
+        applyBtn(document.getElementById("btnOut"), d.pumpOut, isManual);
+
+        const bFeed = document.getElementById("btnFeed");
+        if (!isFeedingBusy) {
+          bFeed.disabled = !isManual;
+          bFeed.textContent = "Dispense Feed Now";
+          bFeed.className = "btn-feed";
+        }
+
+        const tb = document.getElementById("logBody");
+        tb.innerHTML = (d.logs || []).map(x => `<tr><td>${x.time}</td><td>${x.temp}</td><td>${x.mode}</td><td>${x.event}</td></tr>`).join("");
+      } catch (e) {
+        document.getElementById("connText").textContent = "Waiting for ESP32 (" + espBase.replace(/^https?:\/\//, "") + ")";
+      }
+    }
+
+    async function toggleRelay(r) {
+      await fetch(espBase + "/toggle?relay=" + encodeURIComponent(r));
+      refreshStatus();
+    }
+
+    async function setMode(m) {
+      await fetch(espBase + "/mode?set=" + m);
+      refreshStatus();
+    }
+
+    async function triggerFeed() {
+      const bFeed = document.getElementById("btnFeed");
+      const fb = document.getElementById("feedFeedback");
+      if (bFeed.disabled || isFeedingBusy) return;
+      isFeedingBusy = true;
+      bFeed.className = "btn-feed clicked dispensing";
+      bFeed.textContent = "Clicking & Dispensing...";
+      fb.textContent = "Button clicked — feeding in progress...";
+      setTimeout(() => { if (isFeedingBusy) bFeed.classList.remove("clicked"); }, 150);
+      try {
+        await fetch(espBase + "/feed");
+        bFeed.className = "btn-feed done";
+        bFeed.textContent = "Feed Dispensed!";
+        fb.textContent = "Feeding completed.";
+      } catch (e) {
+        fb.textContent = "Request failed.";
+      }
+      setTimeout(() => { isFeedingBusy = false; fb.textContent = ""; refreshStatus(); }, 1500);
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 1000);
+  </script>
+</body>
+</html>
