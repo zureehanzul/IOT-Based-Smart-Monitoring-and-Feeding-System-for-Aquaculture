@@ -1,4 +1,4 @@
-const CACHE_NAME = "aquaculture-sdp-v2";
+const CACHE_NAME = "aquaculture-sdp-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
