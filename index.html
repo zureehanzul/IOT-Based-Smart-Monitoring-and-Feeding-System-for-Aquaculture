@@ -23,7 +23,7 @@
       background: linear-gradient(180deg, #e3f2fd 0%, #f4f9fc 55%, #eaf4f8 100%);
       color: var(--text);
     }
-    .wrap { max-width: 680px; margin: 0 auto; }
+    .wrap { max-width: 720px; margin: 0 auto; }
     .hero {
       background: linear-gradient(135deg, #023e8a 0%, #0077b6 55%, #0096c7 100%);
       color: #fff;
@@ -67,6 +67,7 @@
     .card-head h2 { margin: 0; font-size: 17px; color: var(--text); }
     .temp-big { font-size: 36px; font-weight: 800; color: #0077b6; margin: 6px 0; transition: color 0.2s; }
     .temp-big.temp-high { color: #dc2626; }
+    .ph-big { font-size: 36px; font-weight: 800; color: #0e7490; margin: 6px 0; }
     .sub-status { font-size: 14px; color: var(--muted); margin: 4px 0 0 0; }
     .timer-panel {
       margin-top: 12px;
@@ -168,7 +169,7 @@
       </svg>
       <div>
         <h1>IOT-Based Smart Monitoring and Feeding System for Aquaculture</h1>
-        <p>Live Water Temperature, Relay &amp; Feeder Control</p>
+        <p>Live Water Temperature, pH, Relay &amp; Feeder Control</p>
         <div class="live-pill"><span id="statusDot" class="dot offline"></span><span id="connText">Connecting to Cloud...</span></div>
       </div>
     </div>
@@ -188,6 +189,19 @@
       <div class="card">
         <div class="card-head">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C8.5 7.5 6 10.6 6 13.5a6 6 0 0 0 12 0c0-2.9-2.5-6-6-10.5Z" stroke="#0e7490" stroke-width="2.2" stroke-linejoin="round" />
+          </svg>
+          <h2>Live Water pH</h2>
+        </div>
+        <div class="ph-big"><span id="phVal">--.--</span> pH</div>
+        <p class="sub-status">Probe Signal: <span id="phVoltVal">-.---</span> V</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="9" stroke="#023e8a" stroke-width="2.2" />
             <path d="M12 7v5l3 2" stroke="#023e8a" stroke-width="2.2" stroke-linecap="round" />
           </svg>
@@ -203,29 +217,6 @@
           <span id="fanCountdownVal" class="timer-clock">0s</span>
         </div>
         <p class="hint">Manual mode unlocks direct fan, pump &amp; feed switches.</p>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <path d="M12 12c2.5-2.5 6-2.5 6 0s-3.5 2.5-6 0Zm0 0c-2.5-2.5-2.5-6 0-6s2.5 3.5 0 6Zm0 0c-2.5 2.5-6 2.5-6 0s3.5-2.5 6 0Zm0 0c2.5 2.5 2.5 6 0 6s-2.5-3.5 0-6Z" stroke="#0077b6" stroke-width="2" />
-          </svg>
-          <h2>Relays &amp; Water Flow</h2>
-        </div>
-        <div class="ctrl-row">
-          <div class="ctrl-left"><span>Cooling Fan</span><span id="fanBadge" class="badge b-off">OFF</span></div>
-          <button id="btnFan" class="switch-btn sw-off" onclick="toggleRelay('fan')">Toggle</button>
-        </div>
-        <div class="ctrl-row">
-          <div class="ctrl-left"><span>Pump IN</span><span id="inBadge" class="badge b-off">OFF</span></div>
-          <button id="btnIn" class="switch-btn sw-off" onclick="toggleRelay('pumpin')">Toggle</button>
-        </div>
-        <div class="ctrl-row">
-          <div class="ctrl-left"><span>Pump OUT</span><span id="outBadge" class="badge b-off">OFF</span></div>
-          <button id="btnOut" class="switch-btn sw-off" onclick="toggleRelay('pumpout')">Toggle</button>
-        </div>
       </div>
 
       <div class="card">
@@ -243,11 +234,32 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Event &amp; Temperature Log (Latest 50)</h2></div>
+      <div class="card-head">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 12c2.5-2.5 6-2.5 6 0s-3.5 2.5-6 0Zm0 0c-2.5-2.5-2.5-6 0-6s2.5 3.5 0 6Zm0 0c-2.5 2.5-6 2.5-6 0s3.5-2.5 6 0Zm0 0c2.5 2.5 2.5 6 0 6s-2.5-3.5 0-6Z" stroke="#0077b6" stroke-width="2" />
+        </svg>
+        <h2>Relays &amp; Water Flow</h2>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-left"><span>Cooling Fan</span><span id="fanBadge" class="badge b-off">OFF</span></div>
+        <button id="btnFan" class="switch-btn sw-off" onclick="toggleRelay('fan')">Toggle</button>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-left"><span>Pump IN</span><span id="inBadge" class="badge b-off">OFF</span></div>
+        <button id="btnIn" class="switch-btn sw-off" onclick="toggleRelay('pumpin')">Toggle</button>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-left"><span>Pump OUT</span><span id="outBadge" class="badge b-off">OFF</span></div>
+        <button id="btnOut" class="switch-btn sw-off" onclick="toggleRelay('pumpout')">Toggle</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Event, Temperature &amp; pH Log (Latest 50)</h2></div>
       <button class="btn-csv" onclick="downloadCsv()">Download CSV</button>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Time</th><th>Temp (&deg;C)</th><th>Mode</th><th>Event</th></tr></thead>
+          <thead><tr><th>Time</th><th>Temp (&deg;C)</th><th>pH</th><th>Mode</th><th>Event</th></tr></thead>
           <tbody id="logBody"></tbody>
         </table>
       </div>
@@ -263,10 +275,11 @@
     let isFeedingBusy = false;
 
     function downloadCsv() {
-      let csv = "Timestamp,Temperature (C),Mode,Event\n";
+      let csv = "Timestamp,Temperature (C),pH,Mode,Event\n";
       const ordered = [...latestLogs].reverse();
       ordered.forEach(item => {
-        csv += `"\t${item.time}","${item.temp}","${item.mode}","${item.event}"\n`;
+        const phCol = item.ph !== undefined ? item.ph : "";
+        csv += `"\t${item.time}","${item.temp}","${phCol}","${item.mode}","${item.event}"\n`;
       });
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
@@ -319,6 +332,10 @@
         const tBox = document.getElementById("tempBox");
         document.getElementById("tempVal").textContent = Number(d.temp).toFixed(2);
         tBox.classList.toggle("temp-high", Boolean(d.highTemp));
+
+        document.getElementById("phVal").textContent = d.ph !== undefined ? Number(d.ph).toFixed(2) : "--.--";
+        document.getElementById("phVoltVal").textContent = d.phVoltage !== undefined ? Number(d.phVoltage).toFixed(3) : "-.---";
+
         document.getElementById("modeBadge").textContent = d.mode;
 
         const cdBox = document.getElementById("fanCountdownBox");
@@ -353,7 +370,10 @@
 
         latestLogs = d.logs || [];
         const tb = document.getElementById("logBody");
-        tb.innerHTML = latestLogs.map(x => `<tr><td>${x.time}</td><td>${x.temp}</td><td>${x.mode}</td><td>${x.event}</td></tr>`).join("");
+        tb.innerHTML = latestLogs.map(x => {
+          const phCell = x.ph !== undefined ? x.ph : "--";
+          return `<tr><td>${x.time}</td><td>${x.temp}</td><td>${phCell}</td><td>${x.mode}</td><td>${x.event}</td></tr>`;
+        }).join("");
       } catch (e) {
         document.getElementById("statusDot").classList.add("offline");
         document.getElementById("connText").textContent = "Connecting to Cloud...";
